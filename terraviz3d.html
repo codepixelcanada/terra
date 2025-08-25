@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brezani — Gold Mineralization & Drill Area (Investor-ready)</title>
+  <meta name="description" content="Investor-ready 3D visualization of Terra Balcanica’s Brezani gold mineralization and drill area, combining underground gold zone with stylized surface geology and anomalies." />
+  <style>
+    :root{
+      --bg:#090b12;--panel:#0f1320;--ink:#e7ecf3;--muted:#9aa3b2;--brand:#ffd54a;--brand-2:#ffac33;--accent:#5ab0ff;--ok:#38f2a4;--border:rgba(255,255,255,.08)
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 800px at 30% -10%,#12162a 0%,#0a0d18 35%,var(--bg) 100%);color:var(--ink);font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";}
+    header{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.2) blur(8px);background:linear-gradient(180deg,rgba(5,7,12,.75),rgba(5,7,12,.35) 60%,rgba(5,7,12,0));border-bottom:1px solid var(--border)}
+    .wrap{max-width:1200px;margin:0 auto;padding:18px 24px}
+    h1{margin:0;font-weight:900;letter-spacing:.2px;font-size:26px;line-height:1.2;background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+    .stat{background:linear-gradient(180deg,#0f1425,#0c1020);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center}
+    .stat .val{font-size:20px;font-weight:800;color:var(--brand)}
+    .stat .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+
+    main{padding:22px 24px;max-width:1200px;margin:0 auto}
+
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;margin-bottom:24px}
+    .card h2{margin:0;padding:14px 16px;border-bottom:1px solid var(--border);font-size:18px;font-weight:800}
+    .card .pad{padding:16px}
+
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    thead th{font-size:11px;color:#cdd4e1;text-transform:uppercase;letter-spacing:.6px;text-align:left;padding:10px 12px}
+    tbody tr{background:#0c1020aa}
+    tbody td{padding:10px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    tbody tr td:first-child{border-left:1px solid var(--border);border-top-left-radius:10px;border-bottom-left-radius:10px}
+    tbody tr td:last-child{border-right:1px solid var(--border);border-top-right-radius:10px;border-bottom-right-radius:10px}
+    .gold{color:var(--brand);font-weight:700}
+
+    /* 3D area */
+    .viz-wrap{position:relative}
+    #viz{height:620px;border-top:1px solid var(--border)}
+    .ui{position:absolute;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}
+    .btn{appearance:none;border:none;background:linear-gradient(180deg,#19223a,#121a31);color:#eaf0ff;padding:8px 12px;border-radius:10px;border:1px solid var(--border);font-size:12px;cursor:pointer}
+    .btn:hover{filter:brightness(1.15)}
+    .legend{position:absolute;bottom:12px;left:12px;display:flex;gap:12px;flex-wrap:wrap;background:rgba(8,10,18,.65);backdrop-filter:blur(6px);border:1px solid var(--border);padding:8px 10px;border-radius:10px}
+    .legend-item{display:flex;align-items:center;gap:6px;color:#d7deea;font-size:12px}
+    .sw{width:14px;height:14px;border-radius:3px}
+    .sw-gold{background:#ffd54a}
+    .sw-hole{background:#5ab0ff}
+    .sw-collar{background:#38f2a4}
+    .sw-arg{background:#4ea9ff}
+    .sw-dio{background:#6d7f6f}
+    .sw-calc{background:#7acb66}
+    .sw-gos{background:#c77b2b}
+    .sw-au{background: repeating-linear-gradient(45deg, #ff5a5a 0 6px, transparent 6px 12px); border:1px solid #ff5a5a}
+    .sw-bi{background: repeating-linear-gradient(45deg, #ffd84a 0 6px, transparent 6px 12px); border:1px solid #ffd84a}
+
+    .hud{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+    .compass{width:70px;height:70px;border-radius:50%;border:1px solid var(--border);background:rgba(8,10,18,.55);display:grid;place-items:center;color:#e6ecff;font-weight:800}
+    .scale{background:rgba(8,10,18,.55);border:1px solid var(--border);padding:6px 8px;border-radius:8px;color:#e6ecff;font-size:12px}
+
+    .helper{margin-top:10px;color:var(--muted);font-size:13px}
+
+    @media (max-width:960px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap" aria-label="Header">
+      <h1>Brezani — Gold Mineralization & Drill Area</h1>
+      <div class="sub">CSE: TERA · FRA: UB10 · OTCQB: TEBAF · Values mirror the PDF press release (drill intervals & collar depths).</div>
+      <section class="stats" aria-label="Headline metrics">
+        <div class="stat" role="group" aria-label="Gold intercept">
+          <div class="val">72.3 m</div><div class="lab">BRE23001 Gold intercept</div>
+        </div>
+        <div class="stat" role="group" aria-label="Peak gold grade">
+          <div class="val">1.03 g/t</div><div class="lab">Peak Au (included)</div>
+        </div>
+        <div class="stat" role="group" aria-label="Lateral footprint">
+          <div class="val">200 m</div><div class="lab">Gold footprint</div>
+        </div>
+        <div class="stat" role="group" aria-label="Conductor length">
+          <div class="val">1.2 km</div><div class="lab">NE conductor</div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3D Visualization placed first for impact -->
+    <section class="card" aria-label="3D visualization">
+      <h2>3D View — Underground Gold + Surface Geology & Anomalies</h2>
+      <div class="viz-wrap">
+        <div class="ui" aria-label="Viewer controls">
+          <button class="btn" id="btnReset" title="Reset view to default">Reset View</button>
+          <button class="btn" id="btnToggleGold" aria-pressed="true" title="Show or hide gold zone">Toggle Gold Zone</button>
+          <button class="btn" id="btnToggleGeol" aria-pressed="true" title="Show or hide geology polygons">Toggle Geology</button>
+          <button class="btn" id="btnToggleAnom" aria-pressed="true" title="Show or hide anomalies">Toggle Anomalies</button>
+          <button class="btn" id="btnToggleLabels" aria-pressed="true" title="Show or hide labels">Toggle Labels</button>
+          <button class="btn" id="btnFit" title="Fit camera to drill area">Fit to Area</button>
+        </div>
+        <div id="viz" role="img" aria-label="3D scene showing gold zone (yellow), surface geology (colored polygons), anomalies (red/yellow dashed), and drill collars + traces with labels"></div>
+        <div class="legend" aria-label="Legend">
+          <div class="legend-item"><span class="sw sw-gold" aria-hidden="true"></span> Gold mineralized zone (simplified)</div>
+          <div class="legend-item"><span class="sw sw-hole" aria-hidden="true"></span> Drill hole trace</div>
+          <div class="legend-item"><span class="sw sw-collar" aria-hidden="true"></span> Drill collar — <em>green dot + label</em></div>
+          <div class="legend-item"><span class="sw sw-arg" aria-hidden="true"></span> Argillic</div>
+          <div class="legend-item"><span class="sw sw-dio" aria-hidden="true"></span> Biotite quartz diorite</div>
+          <div class="legend-item"><span class="sw sw-calc" aria-hidden="true"></span> Calc‑silicates</div>
+          <div class="legend-item"><span class="sw sw-gos" aria-hidden="true"></span> Gossan</div>
+          <div class="legend-item"><span class="sw sw-au" aria-hidden="true"></span> Au in soil (13–252 ppb)</div>
+          <div class="legend-item"><span class="sw sw-bi" aria-hidden="true"></span> Bi > 1 ppm</div>
+        </div>
+        <div class="hud">
+          <div class="compass" title="North is +Z">N</div>
+          <div class="scale">Scale: ~100 m bar shown in scene</div>
+        </div>
+      </div>
+      <div class="pad helper">Tip: Scroll to zoom, drag to rotate, right‑drag to pan. Use toggles to focus the story. If you get lost, click <strong>Reset View</strong>.</div>
+    </section>
+
+    <!-- Drill highlights below visualization -->
+    <section class="card" aria-label="Drill highlights">
+      <h2>Gold Intervals (from PDF)</h2>
+      <div class="pad">
+        <table aria-describedby="note-intervals">
+          <thead>
+            <tr><th>Hole</th><th>From (m)</th><th>To (m)</th><th>Length (m)</th><th>Au (g/t)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>BRE23001</td><td>22.0</td><td>94.3</td><td>72.3</td><td class="gold">0.27</td></tr>
+            <tr><td>BRE23001 (incl.)</td><td>32.0</td><td>39.5</td><td>7.5</td><td class="gold">0.62</td></tr>
+            <tr><td>BRE23002</td><td>104.65</td><td>107.5</td><td>2.85</td><td class="gold">0.60</td></tr>
+            <tr><td>BRE23002</td><td>110.5</td><td>111.4</td><td>0.9</td><td class="gold">1.06</td></tr>
+            <tr><td>BRE23003</td><td>~70.0</td><td>72.85</td><td>2.85</td><td class="gold">0.60</td></tr>
+            <tr><td>BRE23004</td><td>9.8</td><td>21.6</td><td>11.8</td><td class="gold">0.62</td></tr>
+            <tr><td>BRE23004 (incl.)</td><td>11.7</td><td>18.3</td><td>6.65</td><td class="gold">1.03</td></tr>
+            <tr><td>BRE23004</td><td>38.7</td><td>51.9</td><td>13.2</td><td class="gold">0.19</td></tr>
+            <tr><td>BRE23004</td><td>102.0</td><td>103.5</td><td>1.45</td><td class="gold">0.39</td></tr>
+            <tr><td>BREDD002</td><td>0.0</td><td>88.0</td><td>88.0</td><td class="gold">0.61 AuEq</td></tr>
+          </tbody>
+        </table>
+        <p id="note-intervals" class="helper">Lengths are drilled lengths (not true widths). Units: g/t for gold; AuEq as disclosed for BREDD002.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Three.js + controls + CSS2D renderer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+  <script>
+    // --- Scene setup ---
+    const hostEl = document.getElementById('viz');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0e1a);
+
+    const camera = new THREE.PerspectiveCamera(60, hostEl.clientWidth/hostEl.clientHeight, 0.1, 4000);
+    const renderer = new THREE.WebGLRenderer({antialias:true});
+    renderer.setSize(hostEl.clientWidth, hostEl.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    hostEl.appendChild(renderer.domElement);
+
+    // CSS2D for sharp text labels
+    const labelRenderer = new THREE.CSS2DRenderer();
+    labelRenderer.setSize(hostEl.clientWidth, hostEl.clientHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    hostEl.appendChild(labelRenderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.minDistance = 60; controls.maxDistance = 1200;
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.85); dir.position.set(150,220,120); scene.add(dir);
+
+    // Subtle grid
+    const grid = new THREE.GridHelper(800, 40, 0x1b253f, 0x15203a);
+    grid.position.y = -140; scene.add(grid);
+
+    // Keep units as meters for readability
+
+    // --- Data (schematic positions, consistent with investor map) ---
+    const GOLD_ZONE = { size:[200,22,110], rotationZdeg:-17, y:-40 };
+    const HOLES = [
+      {id:'BRE23001', start:[-30,0,  0], end:[-25,-120,-20]},
+      {id:'BRE23002', start:[ 40,0,  0], end:[ 20,-156,-10]},
+      {id:'BRE23003', start:[  5,0, 35], end:[ 10,-123, 10]},
+      {id:'BRE23004', start:[ 60,0, 65], end:[-45,-145, 15]},
+      {id:'BREDD001', start:[ 15,0, 10], end:[ 10,-180,  0]},
+      {id:'BREDD002', start:[ 10,0, -5], end:[-80,-300,-30]},
+    ];
+
+    // Geology polygons (stylized, approximate footprint)
+    // Helper to build filled polygon (y=0 plane) with color & opacity
+    function addPolygon(points, color, opacity=0.25, y=0){
+      const shape = new THREE.Shape(points.map(p=>new THREE.Vector2(p[0], p[1])));
+      const geom = new THREE.ShapeGeometry(shape);
+      const mesh = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({color, transparent:true, opacity}));
+      mesh.rotation.x = -Math.PI/2; // lay flat
+      mesh.position.y = y;
+      scene.add(mesh);
+      return mesh;
+    }
+    // Helper to add dashed outline
+    function addDashedOutline(points, color, y=0.8){
+      const pts = points.map(p=>new THREE.Vector3(p[0], y, p[1]));
+      pts.push(new THREE.Vector3(points[0][0], y, points[0][1]));
+      const geom = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({color, dashSize:8, gapSize:6});
+      const line = new THREE.Line(geom, mat);
+      line.computeLineDistances();
+      scene.add(line);
+      return line;
+    }
+
+    // Stylized polygons — derived from uploaded plan image
+    const poly_argillic = [ [-160,120],[-60,180],[40,150],[100,60],[50,0],[-80,-20],[-160,40] ];
+    const poly_calc     = [ [-120,-40],[-40,-80],[ 60,-70],[110,10],[20,60],[-80,10] ];
+    const poly_diorite  = [ [120,130],[180,60],[130,-20],[70,-10],[90,90] ];
+    const poly_gossan   = [ [-20,30],[0,10],[20,30],[ 10,50] ];
+
+    const geolGroup = new THREE.Group(); scene.add(geolGroup);
+    geolGroup.add(addPolygon(poly_argillic, 0x4ea9ff, 0.18, 0.1));
+    geolGroup.add(addPolygon(poly_calc,     0x7acb66, 0.18, 0.1));
+    geolGroup.add(addPolygon(poly_diorite,  0x6d7f6f, 0.18, 0.1));
+    geolGroup.add(addPolygon(poly_gossan,   0xc77b2b, 0.22, 0.15));
+
+    // Anomalies (dashed outlines)
+    const anomGroup = new THREE.Group(); scene.add(anomGroup);
+    const poly_au = [ [-150, 80],[-100,150],[ -10,180],[ 90,140],[120, 80],[ 80,10],[-30,-10],[-120,20] ];
+    const poly_bi = [ [-200,-50],[-160, 10],[-120, -20],[-60,-120],[ 10,-100],[ 80,-40],[120, 40] ];
+    anomGroup.add(addDashedOutline(poly_au, 0xff5a5a, 1.0));
+    anomGroup.add(addDashedOutline(poly_bi, 0xffd84a, 1.0));
+
+    // Gold volume (subsurface block)
+    const goldGeom = new THREE.BoxGeometry(...GOLD_ZONE.size);
+    const goldMat = new THREE.MeshPhongMaterial({color:0xffd54a, transparent:true, opacity:0.28, emissive:0xffd54a, emissiveIntensity:0.25});
+    const gold = new THREE.Mesh(goldGeom, goldMat);
+    gold.rotation.z = GOLD_ZONE.rotationZdeg * Math.PI/180;
+    gold.position.set(0, GOLD_ZONE.y, 0);
+    scene.add(gold);
+
+    // Drillholes, collars, labels
+    const collarMtl = new THREE.MeshPhongMaterial({color:0x38f2a4});
+    const lineMtl   = new THREE.LineBasicMaterial({color:0x5ab0ff});
+
+    const collars = [];
+    const labelObjects = [];
+    const holesGroup = new THREE.Group(); scene.add(holesGroup);
+
+    HOLES.forEach(h => {
+      const s = new THREE.Vector3(...h.start), e = new THREE.Vector3(...h.end);
+      const geo = new THREE.BufferGeometry().setFromPoints([s,e]);
+      const line = new THREE.Line(geo, lineMtl.clone());
+      holesGroup.add(line);
+      const collar = new THREE.Mesh(new THREE.SphereGeometry(3.2, 22, 22), collarMtl.clone());
+      collar.position.copy(s); holesGroup.add(collar); collars.push(collar);
+
+      const div = document.createElement('div');
+      div.textContent = h.id; div.style.padding='4px 8px'; div.style.border='1px solid rgba(255,255,255,.18)';
+      div.style.borderRadius='8px'; div.style.background='rgba(8,10,18,.72)'; div.style.fontSize='12px'; div.style.color='#eaf0ff';
+      const lab = new THREE.CSS2DObject(div); lab.position.set(0,12,0); collar.add(lab); labelObjects.push(lab);
+    });
+
+    // Distances between selected collars (approx 77 m, 120 m, 186 m)
+    const distGroup = new THREE.Group(); scene.add(distGroup);
+    function addDistanceLabel(a,b,text){
+      const pa=a.position.clone(), pb=b.position.clone();
+      const g=new THREE.BufferGeometry().setFromPoints([pa,pb]);
+      const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xffffff,dashSize:6,gapSize:4})); l.computeLineDistances(); distGroup.add(l);
+      const mid=pa.clone().add(pb).multiplyScalar(0.5);
+      const d=document.createElement('div'); d.textContent=text; d.style.padding='2px 6px'; d.style.fontSize='12px'; d.style.color='#0b0e1a'; d.style.background='#eaf0ff'; d.style.borderRadius='6px';
+      const lo=new THREE.CSS2DObject(d); lo.position.copy(mid).add(new THREE.Vector3(0,8,0)); distGroup.add(lo);
+    }
+    // pick rough pairs by id
+    const mapById = Object.fromEntries(collars.map(c=>[c.children[0].element.textContent,c]));
+    if(mapById['BRE23001'] && mapById['BRE23003']) addDistanceLabel(mapById['BRE23001'], mapById['BRE23003'], '77 m');
+    if(mapById['BRE23002'] && mapById['BREDD002']) addDistanceLabel(mapById['BRE23002'], mapById['BREDD002'], '120 m');
+    if(mapById['BRE23004'] && mapById['BRE23001']) addDistanceLabel(mapById['BRE23004'], mapById['BRE23001'], '186 m');
+
+    // Scale bar (100 m) placed near origin
+    const scaleGroup = new THREE.Group(); scene.add(scaleGroup);
+    const sA = new THREE.Vector3(-200, 0.2, -180), sB = new THREE.Vector3(-100, 0.2, -180);
+    const sG = new THREE.BufferGeometry().setFromPoints([sA,sB]);
+    const sL = new THREE.Line(sG,new THREE.LineBasicMaterial({color:0xffffff})); scaleGroup.add(sL);
+    const sD = document.createElement('div'); sD.textContent='100 m'; sD.style.color='#eaf0ff'; sD.style.fontSize='12px'; sD.style.background='rgba(8,10,18,.6)'; sD.style.padding='2px 6px'; sD.style.border='1px solid rgba(255,255,255,.18)'; sD.style.borderRadius='6px';
+    const sLabel = new THREE.CSS2DObject(sD); sLabel.position.copy(sA.clone().add(sB).multiplyScalar(0.5)).add(new THREE.Vector3(0,10,0)); scaleGroup.add(sLabel);
+
+    // Camera helpers
+    const worldGroup = new THREE.Group(); worldGroup.add(geolGroup, anomGroup, gold, holesGroup, distGroup, scaleGroup); scene.add(worldGroup);
+
+    function fitToObject(obj, offset = 1.2){
+      const box = new THREE.Box3().setFromObject(obj);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const fov = THREE.MathUtils.degToRad(camera.fov);
+      let dist = (maxDim/2) / Math.tan(fov/2);
+      dist *= offset;
+      camera.position.set(center.x + dist, center.y + dist*0.7, center.z + dist);
+      controls.target.copy(center);
+      controls.update();
+    }
+    function resetView(){ controls.reset(); fitToObject(worldGroup, 1.45); }
+
+    // Initial view
+    fitToObject(worldGroup, 1.45);
+
+    // Hover highlight for collars & lines
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let hoverObj = null;
+    function onMouseMove(e){ const r=hostEl.getBoundingClientRect(); mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1; }
+    function highlight(o){ if(!o)return; if(o.material&&o.material.emissive){o.material.emissive.setHex(0x27e79d);o.material.emissiveIntensity=0.5;} if(o.type==='Line'){o.material.color.setHex(0xffffff);} }
+    function unhighlight(o){ if(!o)return; if(o.material&&o.material.emissive){o.material.emissive.setHex(0x000000);o.material.emissiveIntensity=0;} if(o.type==='Line'){o.material.color.setHex(0x5ab0ff);} }
+    hostEl.addEventListener('mousemove', onMouseMove);
+
+    function animate(){
+      requestAnimationFrame(animate);
+      controls.update();
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects([...collars, ...holesGroup.children.filter(o=>o.type==='Line')], false);
+      const top = intersects[0]?.object || null; if(hoverObj!==top){ unhighlight(hoverObj); hoverObj=top; highlight(hoverObj); }
+      renderer.render(scene, camera); labelRenderer.render(scene, camera);
+    }
+    animate();
+
+    // UI toggles
+    const btnReset = document.getElementById('btnReset');
+    const btnToggleGold = document.getElementById('btnToggleGold');
+    const btnToggleGeol = document.getElementById('btnToggleGeol');
+    const btnToggleAnom = document.getElementById('btnToggleAnom');
+    const btnToggleLabels = document.getElementById('btnToggleLabels');
+    const btnFit = document.getElementById('btnFit');
+
+    btnReset.addEventListener('click', resetView);
+    btnFit.addEventListener('click', ()=>fitToObject(worldGroup, 1.2));
+
+    let goldVisible = true; btnToggleGold.addEventListener('click', ()=>{ goldVisible=!goldVisible; gold.visible=goldVisible; btnToggleGold.setAttribute('aria-pressed', String(goldVisible));});
+    let geolVisible = true; btnToggleGeol.addEventListener('click', ()=>{ geolVisible=!geolVisible; geolGroup.visible=geolVisible; btnToggleGeol.setAttribute('aria-pressed', String(geolVisible));});
+    let anomVisible = true; btnToggleAnom.addEventListener('click', ()=>{ anomVisible=!anomVisible; anomGroup.visible=anomVisible; btnToggleAnom.setAttribute('aria-pressed', String(anomVisible));});
+    let labelsVisible = true; btnToggleLabels.addEventListener('click', ()=>{ labelsVisible=!labelsVisible; labelObjects.forEach(l=>l.element.style.display=labelsVisible?'block':'none'); btnToggleLabels.setAttribute('aria-pressed', String(labelsVisible));});
+
+    // Resize
+    window.addEventListener('resize', ()=>{
+      const w = hostEl.clientWidth, h = hostEl.clientHeight; camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); labelRenderer.setSize(w,h);
+    });
+  </script>
+</body>
+</html>
